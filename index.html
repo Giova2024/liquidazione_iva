@@ -403,11 +403,16 @@
         alert("Elaborazione completata!");
     }
 
+    // I testi letti dai file vanno mostrati come testo: senza questa conversione un file malevolo potrebbe eseguire codice nella pagina.
+    function esc(v) {
+        return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
     function renderTable(id, data, isAcquisto) {
         const b = document.getElementById(id); b.innerHTML = "";
         data.forEach((f, i) => {
             let row = b.insertRow();
-            row.innerHTML = `<td>${f.dDoc}</td><td data-t="s">${f.num}</td><td>${f.fornitore}</td><td>${f.cliente}</td>
+            row.innerHTML = `<td>${esc(f.dDoc)}</td><td data-t="s">${esc(f.num)}</td><td>${esc(f.fornitore)}</td><td>${esc(f.cliente)}</td>
                              <td>${f.impo.toFixed(2)}</td><td>${f.aliq}%</td><td>${f.impoIVA.toFixed(2)}</td>`;
             if(isAcquisto) {
                 row.innerHTML += `<td><input type="number" value="${f.detr}" onchange="updateDetr(${i},this.value)" style="width:50px"></td>
@@ -430,23 +435,23 @@
             if(!p) return `<div class="inv-party"><h4>${label}</h4><p>N/D</p></div>`;
             return `<div class="inv-party">
                 <h4>${label}</h4>
-                <p><strong>${p.ragioneSociale || 'N/D'}</strong></p>
-                ${p.piva ? `<p>P.IVA: ${p.piva}</p>` : ''}
-                ${p.cf ? `<p>C.F.: ${p.cf}</p>` : ''}
-                ${p.regimeFiscale ? `<p>Regime Fiscale: ${p.regimeFiscale}</p>` : ''}
-                ${p.indirizzo ? `<p>${p.indirizzo}</p>` : ''}
+                <p><strong>${esc(p.ragioneSociale || 'N/D')}</strong></p>
+                ${p.piva ? `<p>P.IVA: ${esc(p.piva)}</p>` : ''}
+                ${p.cf ? `<p>C.F.: ${esc(p.cf)}</p>` : ''}
+                ${p.regimeFiscale ? `<p>Regime Fiscale: ${esc(p.regimeFiscale)}</p>` : ''}
+                ${p.indirizzo ? `<p>${esc(p.indirizzo)}</p>` : ''}
             </div>`;
         };
 
         const lineeRows = (d.linee || []).map(l => `
             <tr>
-                <td>${l.numero || ''}</td>
-                <td>${l.descrizione || ''}</td>
-                <td style="text-align:right">${l.quantita || ''}</td>
-                <td>${l.um || ''}</td>
+                <td>${esc(l.numero || '')}</td>
+                <td>${esc(l.descrizione || '')}</td>
+                <td style="text-align:right">${esc(l.quantita || '')}</td>
+                <td>${esc(l.um || '')}</td>
                 <td style="text-align:right">${l.prezzoUnitario ? parseFloat(l.prezzoUnitario).toFixed(2) : ''}</td>
                 <td style="text-align:right">${l.prezzoTotale ? parseFloat(l.prezzoTotale).toFixed(2) : ''}</td>
-                <td style="text-align:right">${l.aliquota || ''}%</td>
+                <td style="text-align:right">${esc(l.aliquota || '')}%</td>
             </tr>`).join('');
 
         const riepRows = (d.riepiloghi || []).map(r => `
@@ -454,16 +459,16 @@
                 <td>${r.aliq}%</td>
                 <td style="text-align:right">${r.impo.toFixed(2)}</td>
                 <td style="text-align:right">${r.impoIVA.toFixed(2)}</td>
-                <td>${r.natura || ''}</td>
-                <td>${r.esigibilita || ''}</td>
+                <td>${esc(r.natura || '')}</td>
+                <td>${esc(r.esigibilita || '')}</td>
             </tr>`).join('');
 
         const pagRows = (d.pagamenti || []).map(p => `
             <tr>
-                <td>${p.modalita || ''}</td>
+                <td>${esc(p.modalita || '')}</td>
                 <td style="text-align:right">${p.importo ? parseFloat(p.importo).toFixed(2) : ''}</td>
-                <td>${p.scadenza || ''}</td>
-                <td>${p.iban || ''}</td>
+                <td>${esc(p.scadenza || '')}</td>
+                <td>${esc(p.iban || '')}</td>
             </tr>`).join('');
 
         const totaleDoc = (d.riepiloghi || []).reduce((s, r) => s + r.impo + r.impoIVA, 0);
@@ -471,10 +476,10 @@
         document.getElementById('invoiceModalContent').innerHTML = `
             <div class="inv-header">
                 <div>
-                    <span class="inv-badge">${tipoDocLabel(d.tipoDoc)}</span>
-                    <h2 style="margin:8px 0 0">Fattura N. ${d.datiBase.num || 'N/D'}</h2>
-                    <p style="color:#666;margin:4px 0">Data: ${d.datiBase.dDoc || 'N/D'}${d.divisa ? ' · Divisa: ' + d.divisa : ''}</p>
-                    ${d.causale ? `<p style="color:#666;margin:4px 0">Causale: ${d.causale}</p>` : ''}
+                    <span class="inv-badge">${esc(tipoDocLabel(d.tipoDoc))}</span>
+                    <h2 style="margin:8px 0 0">Fattura N. ${esc(d.datiBase.num || 'N/D')}</h2>
+                    <p style="color:#666;margin:4px 0">Data: ${esc(d.datiBase.dDoc || 'N/D')}${d.divisa ? ' · Divisa: ' + esc(d.divisa) : ''}</p>
+                    ${d.causale ? `<p style="color:#666;margin:4px 0">Causale: ${esc(d.causale)}</p>` : ''}
                 </div>
                 <div class="inv-total-badge">
                     Totale Documento<br><strong>${totaleDoc.toFixed(2)} €</strong><br>
@@ -500,13 +505,13 @@
             </table>
 
             ${d.pagamenti && d.pagamenti.length ? `
-            <h4>Dati Pagamento${d.condizioniPagamento ? ' (' + d.condizioniPagamento + ')' : ''}</h4>
+            <h4>Dati Pagamento${d.condizioniPagamento ? ' (' + esc(d.condizioniPagamento) + ')' : ''}</h4>
             <table class="inv-table">
                 <thead><tr><th>Modalità</th><th>Importo</th><th>Scadenza</th><th>IBAN</th></tr></thead>
                 <tbody>${pagRows}</tbody>
             </table>` : ''}
 
-            <p style="color:#999;font-size:11px;margin-top:20px">File: ${d.fileName || 'N/D'}</p>
+            <p style="color:#999;font-size:11px;margin-top:20px">File: ${esc(d.fileName || 'N/D')}</p>
         `;
         document.getElementById('invoiceModal').classList.add('active');
     }
