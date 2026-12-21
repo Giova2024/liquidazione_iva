@@ -407,7 +407,7 @@
         const b = document.getElementById(id); b.innerHTML = "";
         data.forEach((f, i) => {
             let row = b.insertRow();
-            row.innerHTML = `<td>${f.dDoc}</td><td>${f.num}</td><td>${f.fornitore}</td><td>${f.cliente}</td>
+            row.innerHTML = `<td>${f.dDoc}</td><td data-t="s">${f.num}</td><td>${f.fornitore}</td><td>${f.cliente}</td>
                              <td>${f.impo.toFixed(2)}</td><td>${f.aliq}%</td><td>${f.impoIVA.toFixed(2)}</td>`;
             if(isAcquisto) {
                 row.innerHTML += `<td><input type="number" value="${f.detr}" onchange="updateDetr(${i},this.value)" style="width:50px"></td>
